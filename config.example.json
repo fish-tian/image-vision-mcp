@@ -15,7 +15,13 @@
   },
   "image": {
     "fetchTimeoutMs": 30000,
-    "maxBytes": 20971520
+    "maxBytes": 20971520,
+    "downsample": {
+      "enabled": true,
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "targetBytes": 3932160
+    }
   },
   "log": {
     "level": "info",

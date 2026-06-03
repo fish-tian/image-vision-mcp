@@ -90,7 +90,13 @@ Example:
   },
   "image": {
     "fetchTimeoutMs": 30000,
-    "maxBytes": 20971520
+    "maxBytes": 20971520,
+    "downsample": {
+      "enabled": true,
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "targetBytes": 3932160
+    }
   },
   "log": {
     "level": "info",
@@ -135,6 +141,10 @@ Supported environment variables:
 | `CACHE_LOCK_TIMEOUT_MS` | No | `5000` | Session lock timeout. |
 | `IMAGE_FETCH_TIMEOUT_MS` | No | `30000` | Remote image fetch timeout. |
 | `IMAGE_MAX_BYTES` | No | `20971520` | Maximum image size in bytes. |
+| `IMAGE_DOWNSAMPLE_ENABLED` | No | `true` | Downsample supported images before sending them to the vision model. |
+| `IMAGE_DOWNSAMPLE_MAX_WIDTH` | No | `2000` | Maximum image width after downsampling. |
+| `IMAGE_DOWNSAMPLE_MAX_HEIGHT` | No | `2000` | Maximum image height after downsampling. |
+| `IMAGE_DOWNSAMPLE_TARGET_BYTES` | No | `3932160` | Target raw image size after downsampling, keeping base64 payloads below common 5 MB API limits. |
 | `LOG_LEVEL` | No | `info` | `debug`, `info`, `warn`, or `error`. |
 | `CALL_LOG_ENABLED` | No | `true` | Write detailed local tool and API call logs. |
 | `CALL_LOG_DIR` | No | `~/.image-vision-mcp/call-logs` | Directory for daily JSONL call log files. |

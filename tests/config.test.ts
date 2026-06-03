@@ -32,6 +32,10 @@ describe('config', () => {
     expect(config.cache.ttlHours).toBe(24);
     expect(config.cache.maxMb).toBe(500);
     expect(config.image.fetchTimeoutMs).toBe(30_000);
+    expect(config.image.downsample.enabled).toBe(true);
+    expect(config.image.downsample.maxWidth).toBe(2_000);
+    expect(config.image.downsample.maxHeight).toBe(2_000);
+    expect(config.image.downsample.targetBytes).toBe(Math.floor((5 * 1024 * 1024 * 3) / 4));
     expect(config.log.level).toBe('info');
     expect(config.log.call.enabled).toBe(true);
     expect(config.log.call.dir).toBe('~/.image-vision-mcp/call-logs');
@@ -61,6 +65,12 @@ describe('config', () => {
       image: {
         fetchTimeoutMs: 5,
         maxBytes: 6,
+        downsample: {
+          enabled: false,
+          maxWidth: 7,
+          maxHeight: 8,
+          targetBytes: 9,
+        },
       },
       log: {
         level: 'debug',
@@ -94,6 +104,10 @@ describe('config', () => {
     expect(config.cache.lockTimeoutMs).toBe(4);
     expect(config.image.fetchTimeoutMs).toBe(5);
     expect(config.image.maxBytes).toBe(6);
+    expect(config.image.downsample.enabled).toBe(false);
+    expect(config.image.downsample.maxWidth).toBe(7);
+    expect(config.image.downsample.maxHeight).toBe(8);
+    expect(config.image.downsample.targetBytes).toBe(9);
     expect(config.log.level).toBe('debug');
     expect(config.log.call.enabled).toBe(false);
     expect(config.log.call.dir).toBe('~/custom-call-logs');
@@ -162,6 +176,10 @@ describe('config', () => {
     process.env.CALL_LOG_ENABLED = 'false';
     process.env.CALL_LOG_DIR = '~/env-call-logs';
     process.env.CALL_LOG_INCLUDE_TEXT = 'false';
+    process.env.IMAGE_DOWNSAMPLE_ENABLED = 'false';
+    process.env.IMAGE_DOWNSAMPLE_MAX_WIDTH = '1234';
+    process.env.IMAGE_DOWNSAMPLE_MAX_HEIGHT = '1235';
+    process.env.IMAGE_DOWNSAMPLE_TARGET_BYTES = '1236';
     resetConfigForTests();
 
     const config = getConfig();
@@ -179,6 +197,10 @@ describe('config', () => {
     expect(config.log.call.enabled).toBe(false);
     expect(config.log.call.dir).toBe('~/env-call-logs');
     expect(config.log.call.includeText).toBe(false);
+    expect(config.image.downsample.enabled).toBe(false);
+    expect(config.image.downsample.maxWidth).toBe(1234);
+    expect(config.image.downsample.maxHeight).toBe(1235);
+    expect(config.image.downsample.targetBytes).toBe(1236);
   });
 
   test('empty config strings do not override environment variables', async () => {

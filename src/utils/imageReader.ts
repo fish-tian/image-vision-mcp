@@ -5,6 +5,7 @@ import { extname } from 'node:path';
 import { getConfig } from './config.js';
 import { errorDetailForLog, writeCallLog } from './callLogger.js';
 import { ApiError } from './errors.js';
+import { downsampleImageIfNeeded, type DownsampleResult } from './imageDownsampler.js';
 import { logger } from './logger.js';
 
 export interface ImageData {
@@ -81,7 +82,9 @@ export async function readImageSource(source: string, callId?: string): Promise<
       const contentType = response.headers.get('content-type')?.split(';')[0]?.trim();
       const buffer = Buffer.from(await response.arrayBuffer());
       assertImageSize(buffer.byteLength, config.image.maxBytes);
-      const image = imageFromBuffer(buffer, contentType || inferMimeType(source));
+      const processed = await downsampleImageIfNeeded(buffer, contentType || inferMimeType(source), config.image.downsample);
+      assertImageSize(processed.buffer.byteLength, config.image.maxBytes);
+      const image = imageFromBuffer(processed.buffer, processed.mediaType);
       await writeCallLog({
         event: 'image.read.success',
         callId,
@@ -95,6 +98,7 @@ export async function readImageSource(source: string, callId?: string): Promise<
           size: image.size,
           mediaType: image.mediaType,
           hashPrefix: image.hash.slice(0, 12),
+          ...downsampleForLog(processed),
         },
       });
       return image;
@@ -105,7 +109,9 @@ export async function readImageSource(source: string, callId?: string): Promise<
     assertImageSize(file.size, config.image.maxBytes);
     const buffer = await readFile(source);
     assertImageSize(buffer.byteLength, config.image.maxBytes);
-    const image = imageFromBuffer(buffer, inferMimeType(source));
+    const processed = await downsampleImageIfNeeded(buffer, inferMimeType(source), config.image.downsample);
+    assertImageSize(processed.buffer.byteLength, config.image.maxBytes);
+    const image = imageFromBuffer(processed.buffer, processed.mediaType);
     await writeCallLog({
       event: 'image.read.success',
       callId,
@@ -117,6 +123,7 @@ export async function readImageSource(source: string, callId?: string): Promise<
         size: image.size,
         mediaType: image.mediaType,
         hashPrefix: image.hash.slice(0, 12),
+        ...downsampleForLog(processed),
       },
     });
     return image;
@@ -145,4 +152,17 @@ function assertImageSize(size: number, maxBytes: number): void {
   if (size > maxBytes) {
     throw new ApiError('IMAGE_READ_FAILED', `Image is too large: ${size} bytes exceeds limit ${maxBytes}`);
   }
+}
+
+function downsampleForLog(result: DownsampleResult): Record<string, unknown> {
+  return {
+    downsampled: result.downsampled,
+    originalSize: result.originalSize,
+    finalSize: result.finalSize,
+    originalWidth: result.originalWidth,
+    originalHeight: result.originalHeight,
+    finalWidth: result.finalWidth,
+    finalHeight: result.finalHeight,
+    downsampleSkippedReason: result.skippedReason,
+  };
 }

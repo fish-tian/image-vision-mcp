@@ -10,6 +10,7 @@ describe('release package manifest', () => {
     const script = await readFile('scripts/package-release.ts', 'utf8');
 
     expect(script).toContain('config.example.json');
+    expect(script).toContain('node_modules/@img');
     expect(script).toContain('SKILL.md');
     expect(script).toContain('SKILL.zh-CN.md');
     expect(script).toContain('README.zh-CN.md');

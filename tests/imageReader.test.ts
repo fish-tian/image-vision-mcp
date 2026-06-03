@@ -58,6 +58,74 @@ describe('imageReader', () => {
     await cleanupPath(imagePath);
   });
 
+  test('downsamples local image when dimensions exceed configured limits', async () => {
+    await writeJson(tempConfigPath, {
+      image: {
+        downsample: {
+          enabled: true,
+          maxWidth: 100,
+          maxHeight: 100,
+          targetBytes: 50_000,
+        },
+      },
+      log: {
+        call: {
+          enabled: true,
+          dir: logDir,
+        },
+      },
+    });
+    resetConfigForTests();
+    const sharp = (await import('sharp')).default;
+    const imagePath = testTempPath('large-dimensions.png');
+    const sourceBuffer = await sharp({
+      create: {
+        width: 300,
+        height: 150,
+        channels: 3,
+        background: { r: 120, g: 80, b: 40 },
+      },
+    }).png().toBuffer();
+    await writeBinary(imagePath, sourceBuffer);
+
+    const image = await readImageSource(imagePath, 'call_image_downsample');
+
+    expect(image.size).toBeLessThan(sourceBuffer.byteLength);
+    const metadata = await sharp(Buffer.from(image.base64, 'base64')).metadata();
+    expect(metadata.width).toBeLessThanOrEqual(100);
+    expect(metadata.height).toBeLessThanOrEqual(100);
+
+    const entries = await readLogEntries();
+    const success = entries.find((entry) => entry.event === 'image.read.success');
+    expect(success?.data.downsampled).toBe(true);
+    expect(success?.data.originalWidth).toBe(300);
+    expect(success?.data.originalHeight).toBe(150);
+    expect(success?.data.finalWidth).toBeLessThanOrEqual(100);
+    expect(success?.data.finalHeight).toBeLessThanOrEqual(100);
+
+    await cleanupPath(imagePath);
+  });
+
+  test('uses detected image media type instead of misleading file extension', async () => {
+    const sharp = (await import('sharp')).default;
+    const imagePath = testTempPath('actually-jpeg.png');
+    const sourceBuffer = await sharp({
+      create: {
+        width: 10,
+        height: 10,
+        channels: 3,
+        background: { r: 10, g: 20, b: 30 },
+      },
+    }).jpeg().toBuffer();
+    await writeBinary(imagePath, sourceBuffer);
+
+    const image = await readImageSource(imagePath);
+
+    expect(image.mediaType).toBe('image/jpeg');
+
+    await cleanupPath(imagePath);
+  });
+
   test('writes local image read call logs without image payload', async () => {
     await writeJson(tempConfigPath, {
       log: {

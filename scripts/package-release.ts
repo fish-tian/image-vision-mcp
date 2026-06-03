@@ -27,6 +27,10 @@ const releaseFiles = [
   'dist/index.js',
 ];
 
+const releaseDirs = [
+  'node_modules/@img',
+];
+
 await rm(releaseDir, { recursive: true, force: true });
 await mkdir(releaseDir, { recursive: true });
 
@@ -43,6 +47,22 @@ for (const file of releaseFiles) {
     name: file.split(sep).join('/'),
     mode: 0o100644,
   });
+}
+
+for (const dir of releaseDirs) {
+  const source = join(root, dir);
+  const info = await stat(source);
+  if (!info.isDirectory()) {
+    throw new Error(`Release directory is not a directory: ${dir}`);
+  }
+
+  for (const file of await collectFiles(source)) {
+    entries.push({
+      source: file,
+      name: relative(root, file).split(sep).join('/'),
+      mode: 0o100644,
+    });
+  }
 }
 
 const releasePackageJson = join(releaseDir, 'package.json');
@@ -129,6 +149,20 @@ async function writeZip(path: string, entries: ZipEntry[]): Promise<void> {
   end.writeUInt16LE(0, 20);
 
   await writeFile(path, Buffer.concat([...localParts, centralDirectory, end]));
+}
+
+async function collectFiles(dir: string): Promise<string[]> {
+  const files: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...await collectFiles(path));
+    } else if (entry.isFile()) {
+      files.push(path);
+    }
+  }
+
+  return files;
 }
 
 function dosDateTime(date: Date): { date: number; time: number } {

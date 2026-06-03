@@ -21,6 +21,12 @@ export interface ImageVisionConfig {
   image: {
     fetchTimeoutMs: number;
     maxBytes: number;
+    downsample: {
+      enabled: boolean;
+      maxWidth: number;
+      maxHeight: number;
+      targetBytes: number;
+    };
   };
   log: {
     level: 'debug' | 'info' | 'warn' | 'error';
@@ -66,6 +72,12 @@ const DEFAULT_CONFIG: Omit<ImageVisionConfig, 'configPath'> = {
   image: {
     fetchTimeoutMs: 30_000,
     maxBytes: 20 * 1024 * 1024,
+    downsample: {
+      enabled: true,
+      maxWidth: 2_000,
+      maxHeight: 2_000,
+      targetBytes: Math.floor((5 * 1024 * 1024 * 3) / 4),
+    },
   },
   log: {
     level: 'info',
@@ -162,6 +174,14 @@ function mergeConfig(
       ...fileConfig.image,
       fetchTimeoutMs: positiveNumber(fileConfig.image?.fetchTimeoutMs, defaults.image.fetchTimeoutMs),
       maxBytes: positiveNumber(fileConfig.image?.maxBytes, defaults.image.maxBytes),
+      downsample: {
+        ...defaults.image.downsample,
+        ...fileConfig.image?.downsample,
+        enabled: booleanValue(fileConfig.image?.downsample?.enabled, defaults.image.downsample.enabled),
+        maxWidth: positiveNumber(fileConfig.image?.downsample?.maxWidth, defaults.image.downsample.maxWidth),
+        maxHeight: positiveNumber(fileConfig.image?.downsample?.maxHeight, defaults.image.downsample.maxHeight),
+        targetBytes: positiveNumber(fileConfig.image?.downsample?.targetBytes, defaults.image.downsample.targetBytes),
+      },
     },
     log: {
       ...defaults.log,
@@ -210,6 +230,13 @@ function applyEnvDefaults(config: Omit<ImageVisionConfig, 'configPath'>): Omit<I
       ...config.image,
       fetchTimeoutMs: envPositiveNumber('IMAGE_FETCH_TIMEOUT_MS', config.image.fetchTimeoutMs),
       maxBytes: envPositiveNumber('IMAGE_MAX_BYTES', config.image.maxBytes),
+      downsample: {
+        ...config.image.downsample,
+        enabled: envBoolean('IMAGE_DOWNSAMPLE_ENABLED', config.image.downsample.enabled),
+        maxWidth: envPositiveNumber('IMAGE_DOWNSAMPLE_MAX_WIDTH', config.image.downsample.maxWidth),
+        maxHeight: envPositiveNumber('IMAGE_DOWNSAMPLE_MAX_HEIGHT', config.image.downsample.maxHeight),
+        targetBytes: envPositiveNumber('IMAGE_DOWNSAMPLE_TARGET_BYTES', config.image.downsample.targetBytes),
+      },
     },
     log: {
       level: logLevel(process.env.LOG_LEVEL, config.log.level),

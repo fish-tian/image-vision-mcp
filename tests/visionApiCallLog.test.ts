@@ -38,7 +38,8 @@ mock.module('@anthropic-ai/sdk', () => ({
   },
 }));
 
-const { analyzeImage } = await import('../src/utils/qwenApi.js');
+const { analyzeImage } = await import('../src/utils/visionApi.js');
+const qwenApiCompat = await import('../src/utils/qwenApi.js');
 
 let env: Record<string, string | undefined>;
 let tempConfigPath: string;
@@ -88,7 +89,11 @@ afterEach(async () => {
   await cleanupPath(imagePath);
 });
 
-describe('qwen API call logging', () => {
+describe('vision API call logging', () => {
+  test('keeps the legacy qwen API import path compatible', () => {
+    expect(qwenApiCompat.analyzeImage).toBe(analyzeImage);
+  });
+
   test('writes API request and response call logs', async () => {
     await writeJson(tempConfigPath, {
       api: {
@@ -217,7 +222,7 @@ describe('qwen API call logging', () => {
     resetConfigForTests();
     await initCache();
 
-    await expect(analyzeImage([imagePath], null, 'describe', 'call_missing_token')).rejects.toThrow('ANTHROPIC_AUTH_TOKEN');
+    await expect(analyzeImage([imagePath], null, 'describe', 'call_missing_token')).rejects.toThrow('IMAGE_VISION_AUTH_TOKEN');
 
     const entries = await readLogEntries();
     const error = entries.find((entry) => entry.event === 'api.vision.error');
@@ -231,7 +236,7 @@ describe('qwen API call logging', () => {
     expect(error?.data.provider).toBe('anthropic');
     expect(error?.data.maxTokens).toBe(64_000);
     expect(error?.data.error).toContain('API_TOKEN_MISSING');
-    expect(error?.data.errorDetail.message).toContain('ANTHROPIC_AUTH_TOKEN');
+    expect(error?.data.errorDetail.message).toContain('IMAGE_VISION_AUTH_TOKEN');
   });
 
   test('writes SDK error details and masks sensitive fields', async () => {

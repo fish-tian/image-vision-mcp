@@ -6,6 +6,10 @@ import { resetConfigForTests } from '../../src/utils/config.js';
 
 const ENV_KEYS = [
   'IMAGE_VISION_CONFIG',
+  'IMAGE_VISION_AUTH_TOKEN',
+  'IMAGE_VISION_BASE_URL',
+  'IMAGE_VISION_MODEL',
+  'IMAGE_VISION_DIAGNOSTIC_MODEL',
   'ANTHROPIC_AUTH_TOKEN',
   'ANTHROPIC_BASE_URL',
   'ANTHROPIC_MODEL',

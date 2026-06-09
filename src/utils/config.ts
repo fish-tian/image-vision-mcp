@@ -207,15 +207,16 @@ function mergeConfig(
 }
 
 function applyEnvDefaults(config: Omit<ImageVisionConfig, 'configPath'>): Omit<ImageVisionConfig, 'configPath'> {
+  const authToken = firstEnv('IMAGE_VISION_AUTH_TOKEN', 'ANTHROPIC_AUTH_TOKEN') || config.api.authToken;
   return {
     ...config,
     api: {
       ...config.api,
       provider: apiProvider(process.env.VISION_API_PROVIDER, config.api.provider),
-      authToken: process.env.ANTHROPIC_AUTH_TOKEN || config.api.authToken,
-      authTokenSource: process.env.ANTHROPIC_AUTH_TOKEN ? 'env' : config.api.authTokenSource,
-      baseUrl: process.env.ANTHROPIC_BASE_URL || config.api.baseUrl,
-      model: process.env.QWEN_MODEL || config.api.model,
+      authToken,
+      authTokenSource: authToken ? 'env' : config.api.authTokenSource,
+      baseUrl: firstEnv('IMAGE_VISION_BASE_URL', 'ANTHROPIC_BASE_URL') || config.api.baseUrl,
+      model: firstEnv('IMAGE_VISION_MODEL', 'QWEN_MODEL') || config.api.model,
       maxTokens: envPositiveNumber('VISION_MAX_TOKENS', config.api.maxTokens),
       defaultPrompt: process.env.VISION_DEFAULT_PROMPT || config.api.defaultPrompt,
     },
@@ -249,11 +250,15 @@ function applyEnvDefaults(config: Omit<ImageVisionConfig, 'configPath'>): Omit<I
     },
     diagnostics: {
       enabled: envBoolean('DIAGNOSTICS_ENABLED', config.diagnostics.enabled),
-      model: process.env.ANTHROPIC_MODEL || config.diagnostics.model,
+      model: firstEnv('IMAGE_VISION_DIAGNOSTIC_MODEL', 'ANTHROPIC_MODEL') || config.diagnostics.model,
       maxTokens: envPositiveNumber('DIAGNOSTICS_MAX_TOKENS', config.diagnostics.maxTokens),
       timeoutMs: envPositiveNumber('DIAGNOSTICS_TIMEOUT_MS', config.diagnostics.timeoutMs),
     },
   };
+}
+
+function firstEnv(primary: string, legacy: string): string | undefined {
+  return process.env[primary] || process.env[legacy];
 }
 
 function positiveNumber(value: unknown, fallback: number): number {

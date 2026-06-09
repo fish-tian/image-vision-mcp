@@ -45,7 +45,7 @@ afterEach(async () => {
 describe('error diagnostics', () => {
   test('token missing uses local diagnosis and skips model-assisted diagnosis', async () => {
     const text = await buildErrorResponse(
-      new ApiError('API_TOKEN_MISSING', 'ANTHROPIC_AUTH_TOKEN is required'),
+      new ApiError('API_TOKEN_MISSING', 'IMAGE_VISION_AUTH_TOKEN is required'),
       { tool: 'analyze_image', hasSource: true, hasSessionId: false },
     );
 
@@ -58,7 +58,7 @@ describe('error diagnostics', () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  test('missing ANTHROPIC_MODEL skips model-assisted diagnosis', async () => {
+  test('missing diagnostic model skips model-assisted diagnosis', async () => {
     await writeJson(tempConfigPath, {
       api: {
         authToken: 'test-token',
@@ -71,11 +71,12 @@ describe('error diagnostics', () => {
       { tool: 'analyze_image', hasSource: true, hasSessionId: false },
     );
 
-    expect(text).toContain('Skipped because ANTHROPIC_MODEL / diagnostics.model is not configured.');
+    expect(text).toContain('Skipped because IMAGE_VISION_DIAGNOSTIC_MODEL / diagnostics.model is not configured.');
+    expect(text).toContain('Legacy ANTHROPIC_MODEL is also supported.');
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  test('configured ANTHROPIC_MODEL calls diagnostic model through SDK and includes analysis', async () => {
+  test('configured diagnostic model calls diagnostic model through SDK and includes analysis', async () => {
     await writeJson(tempConfigPath, {
       api: {
         authToken: 'test-token',

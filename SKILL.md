@@ -68,7 +68,7 @@ The server reads configuration in this order:
 non-empty ~/.image-vision-mcp/config.json values > environment variables > built-in defaults
 ```
 
-If the Claude Code process can see `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `QWEN_MODEL`, or `ANTHROPIC_MODEL`, the server will use them automatically. If not, create or edit `~/.image-vision-mcp/config.json`.
+If the Claude Code process can see `IMAGE_VISION_AUTH_TOKEN`, `IMAGE_VISION_BASE_URL`, `IMAGE_VISION_MODEL`, or `IMAGE_VISION_DIAGNOSTIC_MODEL`, the server will use them automatically. If not, create or edit `~/.image-vision-mcp/config.json`. Legacy aliases `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `QWEN_MODEL`, and `ANTHROPIC_MODEL` remain supported.
 
 3. Verify.
 
@@ -143,14 +143,14 @@ Optional: register with explicit environment variables if Claude Code cannot see
 
 ```bash
 claude mcp add -s user \
-  -e ANTHROPIC_AUTH_TOKEN=your-token \
-  -e ANTHROPIC_BASE_URL=https://your-compatible-endpoint \
-  -e QWEN_MODEL=openai/qwen3.6-plus \
-  -e ANTHROPIC_MODEL=your-diagnostic-text-model \
+  -e IMAGE_VISION_AUTH_TOKEN=your-token \
+  -e IMAGE_VISION_BASE_URL=https://your-compatible-endpoint \
+  -e IMAGE_VISION_MODEL=openai/qwen3.6-plus \
+  -e IMAGE_VISION_DIAGNOSTIC_MODEL=your-diagnostic-text-model \
   image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-`ANTHROPIC_MODEL` is only used for optional error diagnosis. It does not have to be a Claude model; use any text model supported by your configured Anthropic-compatible endpoint.
+`IMAGE_VISION_DIAGNOSTIC_MODEL` is only used for optional error diagnosis. Use any text model supported by your configured endpoint. Legacy `ANTHROPIC_MODEL` is also supported.
 
 ## Remove
 

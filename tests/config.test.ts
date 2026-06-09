@@ -136,11 +136,15 @@ describe('config', () => {
         ttlHours: 10,
       },
     });
-    process.env.ANTHROPIC_AUTH_TOKEN = 'env-token';
+    process.env.IMAGE_VISION_AUTH_TOKEN = 'env-token';
+    process.env.ANTHROPIC_AUTH_TOKEN = 'legacy-env-token';
     process.env.VISION_API_PROVIDER = 'openai';
-    process.env.ANTHROPIC_BASE_URL = 'https://env.test';
-    process.env.QWEN_MODEL = 'env-model';
-    process.env.ANTHROPIC_MODEL = 'env-diagnostic-model';
+    process.env.IMAGE_VISION_BASE_URL = 'https://env.test';
+    process.env.ANTHROPIC_BASE_URL = 'https://legacy-env.test';
+    process.env.IMAGE_VISION_MODEL = 'env-model';
+    process.env.QWEN_MODEL = 'legacy-env-model';
+    process.env.IMAGE_VISION_DIAGNOSTIC_MODEL = 'env-diagnostic-model';
+    process.env.ANTHROPIC_MODEL = 'legacy-env-diagnostic-model';
     process.env.VISION_MAX_TOKENS = '200';
     process.env.DIAGNOSTICS_MAX_TOKENS = '500';
     process.env.DIAGNOSTICS_TIMEOUT_MS = '600';
@@ -163,12 +167,12 @@ describe('config', () => {
     expect(config.cache.ttlHours).toBe(10);
   });
 
-  test('uses environment variables when config file is missing', () => {
-    process.env.ANTHROPIC_AUTH_TOKEN = 'env-token';
+  test('uses primary environment variables when config file is missing', () => {
+    process.env.IMAGE_VISION_AUTH_TOKEN = 'env-token';
     process.env.VISION_API_PROVIDER = 'openai';
-    process.env.ANTHROPIC_BASE_URL = 'https://env.test';
-    process.env.QWEN_MODEL = 'env-model';
-    process.env.ANTHROPIC_MODEL = 'env-diagnostic-model';
+    process.env.IMAGE_VISION_BASE_URL = 'https://env.test';
+    process.env.IMAGE_VISION_MODEL = 'env-model';
+    process.env.IMAGE_VISION_DIAGNOSTIC_MODEL = 'env-diagnostic-model';
     process.env.VISION_MAX_TOKENS = '200';
     process.env.DIAGNOSTICS_MAX_TOKENS = '500';
     process.env.DIAGNOSTICS_TIMEOUT_MS = '600';
@@ -203,6 +207,42 @@ describe('config', () => {
     expect(config.image.downsample.targetBytes).toBe(1236);
   });
 
+  test('uses legacy environment variables when primary variables are missing', () => {
+    process.env.ANTHROPIC_AUTH_TOKEN = 'legacy-env-token';
+    process.env.ANTHROPIC_BASE_URL = 'https://legacy-env.test';
+    process.env.QWEN_MODEL = 'legacy-env-model';
+    process.env.ANTHROPIC_MODEL = 'legacy-env-diagnostic-model';
+    resetConfigForTests();
+
+    const config = getConfig();
+
+    expect(config.api.authToken).toBe('legacy-env-token');
+    expect(config.api.authTokenSource).toBe('env');
+    expect(config.api.baseUrl).toBe('https://legacy-env.test');
+    expect(config.api.model).toBe('legacy-env-model');
+    expect(config.diagnostics.model).toBe('legacy-env-diagnostic-model');
+  });
+
+  test('primary environment variables override legacy aliases', () => {
+    process.env.IMAGE_VISION_AUTH_TOKEN = 'env-token';
+    process.env.ANTHROPIC_AUTH_TOKEN = 'legacy-env-token';
+    process.env.IMAGE_VISION_BASE_URL = 'https://env.test';
+    process.env.ANTHROPIC_BASE_URL = 'https://legacy-env.test';
+    process.env.IMAGE_VISION_MODEL = 'env-model';
+    process.env.QWEN_MODEL = 'legacy-env-model';
+    process.env.IMAGE_VISION_DIAGNOSTIC_MODEL = 'env-diagnostic-model';
+    process.env.ANTHROPIC_MODEL = 'legacy-env-diagnostic-model';
+    resetConfigForTests();
+
+    const config = getConfig();
+
+    expect(config.api.authToken).toBe('env-token');
+    expect(config.api.authTokenSource).toBe('env');
+    expect(config.api.baseUrl).toBe('https://env.test');
+    expect(config.api.model).toBe('env-model');
+    expect(config.diagnostics.model).toBe('env-diagnostic-model');
+  });
+
   test('empty config strings do not override environment variables', async () => {
     await writeJson(tempConfigPath, {
       api: {
@@ -215,10 +255,10 @@ describe('config', () => {
         model: '',
       },
     });
-    process.env.ANTHROPIC_AUTH_TOKEN = 'env-token';
-    process.env.ANTHROPIC_BASE_URL = 'https://env.test';
-    process.env.QWEN_MODEL = 'env-model';
-    process.env.ANTHROPIC_MODEL = 'env-diagnostic-model';
+    process.env.IMAGE_VISION_AUTH_TOKEN = 'env-token';
+    process.env.IMAGE_VISION_BASE_URL = 'https://env.test';
+    process.env.IMAGE_VISION_MODEL = 'env-model';
+    process.env.IMAGE_VISION_DIAGNOSTIC_MODEL = 'env-diagnostic-model';
     process.env.VISION_DEFAULT_PROMPT = 'env prompt';
     resetConfigForTests();
 

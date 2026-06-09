@@ -1,4 +1,4 @@
-# image-vision-mcp Claude Code 中文安装指南
+﻿# image-vision-mcp Claude Code 中文安装指南
 
 [English](./SKILL.md)
 
@@ -89,11 +89,13 @@ claude mcp get image-vision
 默认情况下，如果 Claude Code 进程能读取到这些环境变量，工具会自动使用：
 
 ```text
-ANTHROPIC_AUTH_TOKEN
-ANTHROPIC_BASE_URL
-QWEN_MODEL
-ANTHROPIC_MODEL
+IMAGE_VISION_AUTH_TOKEN
+IMAGE_VISION_BASE_URL
+IMAGE_VISION_MODEL
+IMAGE_VISION_DIAGNOSTIC_MODEL
 ```
+
+旧变量 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_BASE_URL`、`QWEN_MODEL`、`ANTHROPIC_MODEL` 仍然兼容；新变量和旧变量同时存在时优先使用新变量。
 
 如果 Claude Code 读不到你的环境变量，或者你希望安装后通过文件管理配置，请创建：
 
@@ -122,8 +124,8 @@ ANTHROPIC_MODEL
 
 - `api.authToken`：API token。
 - `api.baseUrl`：Anthropic SDK 兼容接口地址。
-- `api.model`：图片分析模型，对应环境变量 `QWEN_MODEL`。
-- `diagnostics.model`：错误诊断模型，对应环境变量 `ANTHROPIC_MODEL`。
+- `api.model`：图片分析模型，对应环境变量 `IMAGE_VISION_MODEL`。
+- `diagnostics.model`：错误诊断模型，对应环境变量 `IMAGE_VISION_DIAGNOSTIC_MODEL`。
 - 空字符串会被当作未设置，不会覆盖环境变量。
 - 修改配置后不需要重新执行 `claude mcp add`，但建议重启 Claude Code 或开启新会话。
 
@@ -133,14 +135,15 @@ ANTHROPIC_MODEL
 
 ```bash
 claude mcp add -s user \
-  -e ANTHROPIC_AUTH_TOKEN=your-token \
-  -e ANTHROPIC_BASE_URL=https://your-compatible-endpoint \
-  -e QWEN_MODEL=openai/qwen3.6-plus \
-  -e ANTHROPIC_MODEL=your-diagnostic-text-model \
+  -e IMAGE_VISION_AUTH_TOKEN=your-token \
+  -e IMAGE_VISION_BASE_URL=https://your-compatible-endpoint \
+  -e IMAGE_VISION_MODEL=openai/qwen3.6-plus \
+  -e IMAGE_VISION_DIAGNOSTIC_MODEL=your-diagnostic-text-model \
   image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-`ANTHROPIC_MODEL` 只用于错误诊断，不一定必须是 Claude 模型。只要你的兼容接口支持该文本模型即可。
+`IMAGE_VISION_DIAGNOSTIC_MODEL` 只用于错误诊断，不一定必须是 Claude 模型。只要你的兼容接口支持该文本模型即可。
+旧变量 `ANTHROPIC_MODEL` 仍然兼容，建议新配置使用 `IMAGE_VISION_DIAGNOSTIC_MODEL`。
 
 ## 卸载
 

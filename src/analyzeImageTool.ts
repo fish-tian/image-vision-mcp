@@ -2,7 +2,7 @@ import { createCallId, summarizeToolInput, textForLog, writeCallLog } from './ut
 import { buildErrorResponse } from './utils/errorDiagnostics.js';
 import { ApiError, formatError } from './utils/errors.js';
 import { logger } from './utils/logger.js';
-import { analyzeImage } from './utils/qwenApi.js';
+import { analyzeImage } from './utils/visionApi.js';
 
 type AnalyzeImageFn = typeof analyzeImage;
 

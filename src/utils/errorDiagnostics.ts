@@ -12,7 +12,7 @@ export interface ErrorDiagnosticContext {
   callId?: string;
 }
 
-const SKIPPED_NO_MODEL = 'Skipped because ANTHROPIC_MODEL / diagnostics.model is not configured.';
+const SKIPPED_NO_MODEL = 'Skipped because IMAGE_VISION_DIAGNOSTIC_MODEL / diagnostics.model is not configured. Legacy ANTHROPIC_MODEL is also supported.';
 const SKIPPED_DISABLED = 'Skipped because diagnostics.enabled is false.';
 const SKIPPED_TOKEN = 'Skipped because API token is missing.';
 const SKIPPED_TOKEN_ERROR = 'Skipped because the original error is API_TOKEN_MISSING.';
@@ -49,7 +49,7 @@ export function localDiagnose(error: unknown): string {
       case 'API_TOKEN_MISSING':
         return bullets(
           'API token is missing or empty.',
-          'Set ANTHROPIC_AUTH_TOKEN in the Claude Code environment, or edit ~/.image-vision-mcp/config.json and set a non-empty api.authToken.',
+          'Set IMAGE_VISION_AUTH_TOKEN in the Claude Code environment, or edit ~/.image-vision-mcp/config.json and set a non-empty api.authToken. Legacy ANTHROPIC_AUTH_TOKEN is also supported.',
           'Ask the user to provide or configure a valid API token.',
         );
       case 'NO_IMAGE_PROVIDED':
@@ -74,7 +74,7 @@ export function localDiagnose(error: unknown): string {
       case 'API_REQUEST_FAILED':
         return bullets(
           'The upstream model API request failed.',
-          'Check ANTHROPIC_BASE_URL/api.baseUrl, ANTHROPIC_AUTH_TOKEN/api.authToken, QWEN_MODEL/api.model, network connectivity, provider quota, and model availability.',
+          'Check IMAGE_VISION_BASE_URL/api.baseUrl, IMAGE_VISION_AUTH_TOKEN/api.authToken, IMAGE_VISION_MODEL/api.model, network connectivity, provider quota, and model availability. Legacy ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, and QWEN_MODEL are also supported.',
           'Ask the user whether they want help checking API configuration or provider status.',
         );
       default:
@@ -281,6 +281,7 @@ function sanitizeForPrompt(error: unknown): string {
   const raw = serializeError(error).slice(0, 2_000);
   return raw
     .replace(/sk-[A-Za-z0-9_-]{8,}/g, 'sk-***')
+    .replace(/(IMAGE_VISION_AUTH_TOKEN=)[^\s"']+/g, '$1***')
     .replace(/(ANTHROPIC_AUTH_TOKEN=)[^\s"']+/g, '$1***')
     .replace(/("authToken"\s*:\s*")[^"]+/g, '$1***')
     .replace(/(data:image\/[a-zA-Z+.-]+;base64,)[A-Za-z0-9+/=]+/g, '$1***')

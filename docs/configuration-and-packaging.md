@@ -69,14 +69,14 @@ The config file shape is:
 
 Important distinction:
 
-- `QWEN_MODEL` / `api.model` is used for image analysis.
-- `ANTHROPIC_MODEL` / `diagnostics.model` is used only for optional error diagnosis. The name is kept for compatibility with the SDK configuration, but the value does not have to be a Claude model; it can be any compatible text model accepted by the configured endpoint.
+- `IMAGE_VISION_MODEL` / `api.model` is used for image analysis. Legacy `QWEN_MODEL` is also supported.
+- `IMAGE_VISION_DIAGNOSTIC_MODEL` / `diagnostics.model` is used only for optional error diagnosis. Legacy `ANTHROPIC_MODEL` is also supported.
 
 ## Key Code Paths
 
 - `src/utils/config.ts`: reads config file, applies defaults, and overlays environment variables.
 - `src/utils/callLogger.ts`: writes local JSONL call logs and masks known sensitive values.
-- `src/utils/qwenApi.ts`: reads API token, base URL, image model, max tokens, and default prompt.
+- `src/utils/visionApi.ts`: reads API token, base URL, image model, max tokens, and default prompt. `src/utils/qwenApi.ts` remains as a legacy re-export shim.
 - `src/utils/cache.ts`: reads cache directory, TTL, max size, and lock timeout.
 - `src/utils/imageReader.ts`: reads image fetch timeout and max image size.
 - `src/utils/errorDiagnostics.ts`: builds local and optional model-assisted error diagnostics through the configured SDK endpoint.
@@ -145,7 +145,7 @@ Users extract the zip and register the MCP server with Claude Code:
 claude mcp add -s user image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-If Claude Code can see `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `QWEN_MODEL`, or `ANTHROPIC_MODEL`, the server uses those values automatically. If not, users can copy `config.example.json` to `~/.image-vision-mcp/config.json` and fill in non-empty values. Empty strings are treated as unset.
+If Claude Code can see `IMAGE_VISION_AUTH_TOKEN`, `IMAGE_VISION_BASE_URL`, `IMAGE_VISION_MODEL`, or `IMAGE_VISION_DIAGNOSTIC_MODEL`, the server uses those values automatically. Legacy aliases `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `QWEN_MODEL`, and `ANTHROPIC_MODEL` remain supported. If not, users can copy `config.example.json` to `~/.image-vision-mcp/config.json` and fill in non-empty values. Empty strings are treated as unset.
 
 They can verify with:
 

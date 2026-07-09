@@ -1,145 +1,137 @@
-# image-vision-mcp Claude Code Install Skill
+﻿# image-vision-mcp Claude Code 中文安装指南
 
-[中文](./SKILL.zh-CN.md)
+[English](./SKILL.en.md)
 
-Use this guide to install `image-vision-mcp` from the release zip without running `npm install`, `bun install`, or any platform-specific installer script.
+这个文档用于帮助中文用户从 release zip 安装 `image-vision-mcp`。release 包是免安装依赖的纯文件包，不需要执行 `npm install`、`bun install`，也不需要运行 `.ps1` 或 `.sh` 脚本。
 
-## What The Release Contains
+## Release 包里有什么
 
-The release zip is self-contained:
+- `dist/index.js`：已经打包好的 MCP Server，运行依赖已被 Bun 打进单文件。
+- `package.json`：极简 ESM 声明，包含 `"type": "module"`。
+- `config.example.json`：配置示例。
+- `README.md` / `README.zh-CN.md`：项目说明。
+- `SKILL.md` / `SKILL.zh-CN.md`：安装说明。
 
-- `dist/index.js`: bundled MCP server with runtime dependencies included
-- `package.json`: minimal ESM package metadata with `"type": "module"`
-- `config.example.json`: user configuration template
-- `README.md`: project overview
-- `SKILL.md`: this installation guide
+## 前置要求
 
-## Requirements
-
-- Node.js available as `node`
-- Claude Code CLI available as `claude`
-- An Anthropic-compatible API token
-
-Check:
+确认本机已有：
 
 ```bash
 node --version
 claude --version
 ```
 
-## Install
+还需要一个可用的 API token。这个 token 可以来自环境变量，也可以写进用户配置文件。
 
-1. Extract the release zip to a permanent directory.
+## 安装步骤
 
-Example locations:
+1. 解压 release zip 到固定目录。
+
+推荐示例：
 
 ```text
 ~/mcp/image-vision-mcp
 C:\Users\you\mcp\image-vision-mcp
 ```
 
-For a first install, extract the zip to that directory and keep using that path.
+首次安装时，把 zip 解压到这个目录，并持续使用这个路径。
 
-For an update, delete the old release install directory, then extract the new zip to the same path. `Expand-Archive -Force` and graphical "replace existing files" flows overwrite matching filenames but do not remove files that no longer exist in the new release. If deleting or replacing files fails because they are in use, close Claude Code sessions that may be using this MCP server and try again.
+更新安装时，先删除旧的 release 安装目录，然后把新版 zip 解压到同一路径。`Expand-Archive -Force` 和图形界面的“替换现有文件”通常只会覆盖同名文件，不会删除新版 release 中已经不存在的旧文件。如果删除或替换文件时提示被占用，再关闭正在使用这个 MCP Server 的 Claude Code 会话后重试。
 
-Treat the extracted release directory as replaceable. Keep persistent user configuration in `~/.image-vision-mcp/config.json`, not inside the release install directory.
+请把解压后的 release 目录当作可替换产物。持久用户配置应保存在 `~/.image-vision-mcp/config.json`，不要放在 release 安装目录里。
 
-2. Register the MCP server with Claude Code.
+2. 注册 MCP Server。
 
-Use the absolute path to `dist/index.js` inside the extracted release directory.
-
-macOS / Linux:
+macOS / Linux：
 
 ```bash
 claude mcp add -s user image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-Windows PowerShell:
+Windows PowerShell：
 
 ```powershell
 claude mcp add -s user image-vision -- node C:\absolute\path\to\image-vision-mcp\dist\index.js
 ```
 
-If you update in the same directory, you usually do not need to run `claude mcp add` again. Re-register only when the absolute path to `dist/index.js` changes.
+注意：这里必须使用 `dist/index.js` 的绝对路径。
 
-The server reads configuration in this order:
+如果更新时仍然解压到同一路径，通常不需要重新执行 `claude mcp add`。只有 `dist/index.js` 的绝对路径变化时才需要重新注册。
 
-```text
-non-empty ~/.image-vision-mcp/config.json values > environment variables > built-in defaults
-```
-
-If the Claude Code process can see `IMAGE_VISION_AUTH_TOKEN`, `IMAGE_VISION_BASE_URL`, `IMAGE_VISION_MODEL`, or `IMAGE_VISION_DIAGNOSTIC_MODEL`, the server will use them automatically. If not, create or edit `~/.image-vision-mcp/config.json`. Legacy aliases `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `QWEN_MODEL`, and `ANTHROPIC_MODEL` remain supported.
-
-3. Verify.
+3. 验证是否注册成功。
 
 ```bash
 claude mcp get image-vision
 ```
 
-Start a new Claude Code session and use one of the image vision tools. The original `analyze_image` tool remains available, and specialized tools include `image_analysis`, `extract_text_from_screenshot`, `diagnose_error_screenshot`, `understand_technical_diagram`, `analyze_data_visualization`, `ui_to_artifact`, and `ui_diff_check`. Video analysis is not supported yet. On success, the visible tool text contains only the upstream model response; use `structuredContent.session_id` for follow-up calls.
+4. 重新打开 Claude Code 或开始一个新会话，然后使用最具体的图片工具。`analyze_image` 只是兼容入口；UI 截图、OCR、错误截图、技术图、图表和 UI 对比都应优先使用专用工具。成功时，工具返回的可见文本只包含上游模型结果原文；后续追问使用 `structuredContent.session_id`。
 
-## Calling Rule For Claude Code
+常用工具选择：
 
-When the user provides an image path or URL, call the most specific image vision tool directly with that original value as `source`.
+- `ui_to_artifact`：UI 截图、UI 稿、界面稿、网页/应用页面、后台界面、仪表盘 UI。用户说“识别这个 UI 稿”“识别这个界面”“分析这个页面截图”时优先用它；未要求代码时设置 `output_type: "description"`。
+- `extract_text_from_screenshot`：OCR、识别文字、提取文字、代码/终端/文档/界面文字截图。
+- `diagnose_error_screenshot`：错误截图、报错弹窗、异常堆栈截图。
+- `understand_technical_diagram`：架构图、流程图、UML、ER 图、系统图。
+- `analyze_data_visualization`：图表、数据看板、趋势图、柱状图、折线图。
+- `ui_diff_check`：正好两张 UI 截图的视觉差异对比。
+- `image_analysis` / `analyze_image`：没有专用工具适配时的通用图片分析。
 
-Use:
+调用时直接传用户提供的原始图片路径或图片 URL 到 `source`。不要先用宿主 `Read` 工具读取图片，也不要传临时上传链接、代理链接或包含 `/data-uri/null/` 的 URL。
 
-- `extract_text_from_screenshot` for OCR.
-- `diagnose_error_screenshot` for error screenshots.
-- `understand_technical_diagram` for architecture, flow, UML, ER, and system diagrams.
-- `analyze_data_visualization` for charts and dashboards.
-- `ui_to_artifact` for converting UI screenshots to `code`, `prompt`, `spec`, or `description` artifacts.
-- `ui_diff_check` for exactly two UI screenshots.
-- `image_analysis` or `analyze_image` for general image analysis.
+## 配置方式
 
-For OCR requests such as "recognize text", "extract text", "OCR", "识别文字", or "提取文字", call `extract_text_from_screenshot` and make the final assistant response exactly the visible tool text. Do not summarize, translate, rewrite, normalize bullet formatting, add headings, or explain the document unless the user explicitly asks for analysis after OCR.
+配置优先级：
 
-Correct:
-
-```json
-{
-  "source": "src\\views\\Chat\\ui稿.png",
-  "prompt": "Analyze this UI mockup in detail."
-}
+```text
+非空 ~/.image-vision-mcp/config.json 配置 > 环境变量 > 内置默认值
 ```
 
-UI artifact example:
+默认情况下，如果 Claude Code 进程能读取到这些环境变量，工具会自动使用：
 
-```json
-{
-  "source": "src\\views\\Chat\\mockup.png",
-  "output_type": "spec"
-}
+```text
+IMAGE_VISION_AUTH_TOKEN
+IMAGE_VISION_BASE_URL
+IMAGE_VISION_MODEL
+IMAGE_VISION_DIAGNOSTIC_MODEL
 ```
 
-UI diff example:
+旧变量 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_BASE_URL`、`QWEN_MODEL`、`ANTHROPIC_MODEL` 仍然兼容；新变量和旧变量同时存在时优先使用新变量。
 
-```json
-{
-  "source": [
-    "src\\views\\Chat\\expected.png",
-    "src\\views\\Chat\\actual.png"
-  ]
-}
-```
-
-Do not first read the image with a host `Read` tool. Do not pass temporary upload/proxy URLs, generated `data-uri/null` URLs, or guessed URLs as `source`; those are not the user-provided image source.
-
-## Update Configuration
-
-Create or edit:
+如果 Claude Code 读不到你的环境变量，或者你希望安装后通过文件管理配置，请创建：
 
 ```text
 ~/.image-vision-mcp/config.json
 ```
 
-You do not need to reinstall the MCP server after changing model, base URL, token, cache limits, image limits, or diagnostics settings. Restart Claude Code or start a new session for changes to take effect.
+可以从 release 包里的 `config.example.json` 复制一份过去，然后填写需要的字段。
 
-To start from the template, copy `config.example.json` to `~/.image-vision-mcp/config.json`.
+常用字段：
 
-Only non-empty config values override environment variables. Empty strings in the config file are treated as unset.
+```json
+{
+  "api": {
+    "authToken": "your-token",
+    "baseUrl": "https://your-compatible-endpoint",
+    "model": "openai/qwen3.6-plus"
+  },
+  "diagnostics": {
+    "model": "your-diagnostic-text-model"
+  }
+}
+```
 
-Optional: register with explicit environment variables if Claude Code cannot see your shell environment:
+说明：
+
+- `api.authToken`：API token。
+- `api.baseUrl`：Anthropic SDK 兼容接口地址。
+- `api.model`：图片分析模型，对应环境变量 `IMAGE_VISION_MODEL`。
+- `diagnostics.model`：错误诊断模型，对应环境变量 `IMAGE_VISION_DIAGNOSTIC_MODEL`。
+- 空字符串会被当作未设置，不会覆盖环境变量。
+- 修改配置后不需要重新执行 `claude mcp add`，但建议重启 Claude Code 或开启新会话。
+
+## 可选：注册时显式传入环境变量
+
+如果你不想写配置文件，也可以注册 MCP 时把环境变量交给 Claude Code：
 
 ```bash
 claude mcp add -s user \
@@ -150,9 +142,10 @@ claude mcp add -s user \
   image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-`IMAGE_VISION_DIAGNOSTIC_MODEL` is only used for optional error diagnosis. Use any text model supported by your configured endpoint. Legacy `ANTHROPIC_MODEL` is also supported.
+`IMAGE_VISION_DIAGNOSTIC_MODEL` 只用于错误诊断，不一定必须是 Claude 模型。只要你的兼容接口支持该文本模型即可。
+旧变量 `ANTHROPIC_MODEL` 仍然兼容，建议新配置使用 `IMAGE_VISION_DIAGNOSTIC_MODEL`。
 
-## Remove
+## 卸载
 
 ```bash
 claude mcp remove image-vision

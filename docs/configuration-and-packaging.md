@@ -11,8 +11,8 @@ The current release strategy is:
 - Bundle runtime dependencies into `dist/index.js` with Bun.
 - Ship a minimal `package.json` containing `"type": "module"`.
 - Ship `config.example.json` for user configuration.
-- Ship `SKILL.md` as the installation guide.
-- Ship `README.zh-CN.md` and `SKILL.zh-CN.md` for Chinese users.
+- Ship `README.md` and `SKILL.md` as the default Chinese project overview and installation guide.
+- Ship `README.zh-CN.md` and `SKILL.zh-CN.md` as compatibility aliases for Chinese users.
 - Avoid platform-specific installer scripts such as `.ps1` and `.sh`.
 
 ## Runtime Configuration

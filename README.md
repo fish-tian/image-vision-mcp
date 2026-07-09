@@ -1,53 +1,53 @@
 # image-vision-mcp
 
-[中文](./README.zh-CN.md)
+[English](./README.en.md)
 
-An MCP server that adds image understanding tools to Claude Code workflows. It can analyze local files or remote image URLs, handle multiple images, and keep a cached `session_id` for follow-up questions.
+`image-vision-mcp` 是一个 MCP Server，用来给 Claude Code 工作流补充图片理解能力。它可以分析本地图片或远程图片 URL，支持多图输入，并通过缓存的 `session_id` 继续追问。
 
-## Features
+## 功能
 
-- General image understanding, OCR, UI analysis, error screenshots, technical diagrams, chart analysis, and UI diff checks.
-- Local file and HTTP image URL input.
-- Multi-image analysis in one request.
-- Follow-up questions through `session_id`.
-- Image blobs stored separately from conversation history to avoid repeated base64 payloads.
-- Structured logs on `stderr` and optional local JSONL call logs with sensitive values masked.
+- 通用图片理解、OCR、UI 分析、错误截图诊断、技术图理解、图表分析和 UI 差异检查。
+- 支持本地文件和 HTTP 图片 URL。
+- 单次请求支持多张图片。
+- 通过 `session_id` 继续追问。
+- 图片 blob 和对话历史分开存储，避免重复写入大体积 base64。
+- 日志写入 `stderr`，可选本地 JSONL 详细调用日志，并自动遮蔽敏感值。
 
-## Requirements
+## 安装要求
 
-- Node.js for release zip usage.
-- Claude Code CLI for `claude mcp add`.
-- A multimodal API endpoint compatible with either Anthropic Messages or OpenAI chat completions.
-- `IMAGE_VISION_AUTH_TOKEN`.
-- [Bun](https://bun.sh/) only for source development and packaging.
+- Node.js：运行 release zip 中的 `dist/index.js`。
+- Claude Code CLI：执行 `claude mcp add`。
+- 一个兼容 Anthropic Messages 或 OpenAI chat completions 的多模态 API 端点。
+- `IMAGE_VISION_AUTH_TOKEN`。
+- [Bun](https://bun.sh/)：仅源码开发和打包需要。
 
-## Install
+## 安装
 
-Download `image-vision-mcp-vX.Y.Z.zip` from GitHub Releases and extract it to a permanent folder. The release zip is self-contained and does not require `npm install` or `bun install`.
+从 GitHub Releases 下载 `image-vision-mcp-vX.Y.Z.zip`，解压到一个长期使用的目录。Release zip 已包含运行所需文件，不需要执行 `npm install` 或 `bun install`。
 
-Register the server with Claude Code:
+注册到 Claude Code：
 
 ```bash
 claude mcp add -s user image-vision -- node /absolute/path/to/image-vision-mcp/dist/index.js
 ```
 
-Verify:
+验证：
 
 ```bash
 claude mcp get image-vision
 ```
 
-For detailed cross-platform install and update steps, see [SKILL.md](./SKILL.md).
+更详细的跨平台安装、更新和移除步骤见 [SKILL.zh-CN.md](./SKILL.zh-CN.md)。
 
-## Configuration
+## 配置
 
-The default user config file is:
+默认用户配置文件路径：
 
 ```text
 ~/.image-vision-mcp/config.json
 ```
 
-Minimal config:
+最小配置：
 
 ```json
 {
@@ -60,7 +60,7 @@ Minimal config:
 }
 ```
 
-OpenAI-compatible vision endpoints use the same config shape:
+OpenAI 兼容视觉端点使用同样的配置结构：
 
 ```json
 {
@@ -73,97 +73,97 @@ OpenAI-compatible vision endpoints use the same config shape:
 }
 ```
 
-Configuration priority:
+配置优先级：
 
 ```text
-non-empty config.json values > environment variables > built-in defaults
+非空 config.json 配置 > 环境变量 > 内置默认值
 ```
 
-Set `IMAGE_VISION_CONFIG` to use a custom config path. Empty strings in `config.json` are treated as unset and do not override environment variables.
+设置 `IMAGE_VISION_CONFIG` 可以使用自定义配置文件路径。`config.json` 里的空字符串会被视为未设置，不会覆盖环境变量。
 
-Key environment variables:
+关键环境变量：
 
-| Variable | Required | Default | Description |
+| 变量 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `IMAGE_VISION_AUTH_TOKEN` | Yes | none | API token. |
-| `IMAGE_VISION_BASE_URL` | No | SDK default | Upstream API base URL. |
-| `IMAGE_VISION_MODEL` | No | `openai/qwen3.6-plus` | Model identifier used for image analysis. |
-| `IMAGE_VISION_CONFIG` | No | `~/.image-vision-mcp/config.json` | Custom config file path. |
-| `VISION_API_PROVIDER` | No | `anthropic` | Upstream API format: `anthropic` or `openai`. |
+| `IMAGE_VISION_AUTH_TOKEN` | 是 | 无 | API token。 |
+| `IMAGE_VISION_BASE_URL` | 否 | SDK 默认值 | 上游 API 地址。 |
+| `IMAGE_VISION_MODEL` | 否 | `openai/qwen3.6-plus` | 图片分析模型。 |
+| `IMAGE_VISION_CONFIG` | 否 | `~/.image-vision-mcp/config.json` | 自定义配置文件路径。 |
+| `VISION_API_PROVIDER` | 否 | `anthropic` | 上游 API 格式：`anthropic` 或 `openai`。 |
 
-Legacy aliases remain supported for existing installs:
+旧变量仍然兼容：
 
-| Recommended | Legacy alias |
+| 推荐变量 | 旧变量 |
 | --- | --- |
 | `IMAGE_VISION_AUTH_TOKEN` | `ANTHROPIC_AUTH_TOKEN` |
 | `IMAGE_VISION_BASE_URL` | `ANTHROPIC_BASE_URL` |
 | `IMAGE_VISION_MODEL` | `QWEN_MODEL` |
 | `IMAGE_VISION_DIAGNOSTIC_MODEL` | `ANTHROPIC_MODEL` |
 
-For the full configuration schema and all environment variables, see [config.example.json](./config.example.json) and [Configuration And Packaging Design](./docs/configuration-and-packaging.md).
+完整配置结构和全部环境变量见 [config.example.json](./config.example.json) 与 [Configuration And Packaging Design](./docs/configuration-and-packaging.md)。
 
-## Tools
+## 工具
 
-The server keeps `analyze_image` for compatibility and also exposes specialized tools:
+服务保留 `analyze_image` 作为兼容入口，同时提供更具体的图片工具：
 
-| Tool | Use |
+| 工具 | 用途 |
 | --- | --- |
-| `image_analysis` | General image understanding when no specialized tool fits. |
-| `extract_text_from_screenshot` | OCR screenshots, code, terminals, documents, and UI text. |
-| `diagnose_error_screenshot` | Explain error screenshots and suggest fixes. |
-| `understand_technical_diagram` | Interpret architecture, flow, UML, ER, and system diagrams. |
-| `analyze_data_visualization` | Read charts and dashboards for trends, values, outliers, and caveats. |
-| `ui_to_artifact` | Convert UI screenshots into code, prompts, specs, or descriptions. |
-| `ui_diff_check` | Compare exactly two UI screenshots for visual or implementation drift. |
-| `analyze_image` | Original generic image analysis tool. |
+| `image_analysis` | 没有专用工具适配时的通用图片理解。 |
+| `extract_text_from_screenshot` | OCR 截图、代码、终端、文档和 UI 文字。 |
+| `diagnose_error_screenshot` | 解释错误截图并建议修复。 |
+| `understand_technical_diagram` | 理解架构图、流程图、UML、ER 图和系统图。 |
+| `analyze_data_visualization` | 读取图表和仪表盘中的趋势、数值、异常和 caveat。 |
+| `ui_to_artifact` | 将 UI 截图转换为代码、提示词、规格或描述。 |
+| `ui_diff_check` | 对比两张 UI 截图的视觉或实现差异。 |
+| `analyze_image` | 原始通用图片分析工具。 |
 
-Calling rules:
+调用规则：
 
-- Pass the original local file path or original image URL as `source`.
-- Do not first read the image with a host `Read` tool.
-- Do not pass temporary upload/proxy URLs such as paths containing `/data-uri/null/`.
-- Use `structuredContent.session_id` for follow-up calls.
+- 将用户提供的原始本地路径或原始图片 URL 作为 `source` 传入。
+- 不要先用宿主 `Read` 工具读取图片。
+- 不要传入临时上传/代理 URL，例如包含 `/data-uri/null/` 的路径。
+- 后续追问使用 `structuredContent.session_id`。
 
-Detailed tool routing rules live in [SKILL.md](./SKILL.md).
+详细工具路由规则见 [SKILL.zh-CN.md](./SKILL.zh-CN.md)。
 
-## Examples
+## 示例
 
-First image analysis:
+首次图片分析：
 
 ```json
 {
   "source": "C:\\Users\\you\\Pictures\\example.png",
-  "prompt": "Describe this image in detail."
+  "prompt": "请详细描述这张图片。"
 }
 ```
 
-OCR:
+OCR：
 
 ```json
 {
   "source": "C:\\Users\\you\\Pictures\\terminal-error.png",
-  "prompt": "Return only the extracted text. Keep terminal line breaks intact."
+  "prompt": "只返回识别出的文字，并保留终端换行。"
 }
 ```
 
-Follow-up:
+追问：
 
 ```json
 {
   "session_id": "img_...",
-  "prompt": "What text appears in the top-right corner?"
+  "prompt": "右上角有什么文字？"
 }
 ```
 
-## Development
+## 开发
 
-Install dependencies:
+安装依赖：
 
 ```bash
 bun install
 ```
 
-Common commands:
+常用命令：
 
 ```bash
 bun run test
@@ -172,17 +172,17 @@ bun run build
 bun run build:bundle
 ```
 
-Create a release zip:
+创建 release zip：
 
 ```bash
 bun run package
 ```
 
-Before creating or uploading a release artifact, update the root `package.json` `version`. Release packaging details live in [Configuration And Packaging Design](./docs/configuration-and-packaging.md).
+创建或上传 release artifact 之前，先更新根目录 `package.json` 的 `version`。Release 打包细节见 [Configuration And Packaging Design](./docs/configuration-and-packaging.md)。
 
-## Notes
+## 备注
 
-- Release users should run `node dist/index.js`; Bun is only needed for source development.
-- Detailed call logs are written to `~/.image-vision-mcp/call-logs` by default.
-- Cache data is stored under `~/.image-vision-cache`.
-- Sessions expire after 24 hours by default.
+- Release 用户应运行 `node dist/index.js`；Bun 只用于源码开发。
+- 详细调用日志默认写入 `~/.image-vision-mcp/call-logs`。
+- 缓存数据默认存储在 `~/.image-vision-cache`。
+- 会话默认 24 小时过期。

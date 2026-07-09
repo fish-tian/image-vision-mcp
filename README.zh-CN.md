@@ -1,6 +1,6 @@
 # image-vision-mcp
 
-[English](./README.md)
+[English](./README.en.md)
 
 `image-vision-mcp` 是一个 MCP Server，用来给 Claude Code 工作流补充图片理解能力。它可以分析本地图片或远程图片 URL，支持多图输入，并通过缓存的 `session_id` 继续追问。
 

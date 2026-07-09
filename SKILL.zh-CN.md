@@ -1,6 +1,6 @@
 ﻿# image-vision-mcp Claude Code 中文安装指南
 
-[English](./SKILL.md)
+[English](./SKILL.en.md)
 
 这个文档用于帮助中文用户从 release zip 安装 `image-vision-mcp`。release 包是免安装依赖的纯文件包，不需要执行 `npm install`、`bun install`，也不需要运行 `.ps1` 或 `.sh` 脚本。
 

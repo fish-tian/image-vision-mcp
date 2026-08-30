@@ -1,3 +1,5 @@
+
+
 # image-vision-mcp
 
 [English](./README.en.md)
@@ -123,6 +125,7 @@ OpenAI 兼容视觉端点使用同样的配置结构：
 - 不要先用宿主 `Read` 工具读取图片。
 - 不要传入临时上传/代理 URL，例如包含 `/data-uri/null/` 的路径。
 - 后续追问使用 `structuredContent.session_id`。
+- `ui_diff_check` 的 `source` 必须是包含两张图片的数组，每项为原始本地路径或原始图片 URL。
 
 详细工具路由规则见 [SKILL.zh-CN.md](./SKILL.zh-CN.md)。
 
